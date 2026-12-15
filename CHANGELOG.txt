@@ -1,6 +1,48 @@
 CHANGELOG — Wtyczka LCH LAS-R
 ==============================
 
+Wersja 2.3 — zmiany wprowadzone 15.12.2026
+------------------------------------------------
+
+### Nowe funkcje
+
+1. KOMUNIKATY I LOG LCH — dla wszystkich akcji wtyczki
+   - Po zakończeniu akcji zielony pasek "<akcja> – zakończono" nad mapą
+     (gdy skrypt sam nie zgłosił sukcesu); przy ostrzeżeniach dopisek
+     "z ostrzeżeniami"
+   - Wszystkie komunikaty trafiają też do logu (panel Komunikaty,
+     zakładka LCH) ze startem, końcem lub przerwaniem każdej akcji
+   - Błąd w skrypcie: czerwony pasek z treścią, pełny traceback w logu LCH
+     zamiast okna Pythona
+   - Anulowanie okna wyboru nie jest już zgłaszane jako błąd
+
+2. GENERUJ ETYKIETY — gotowy widok do sprawdzenia
+   - WYDZ_POL w stylu WYDZ_mapy.qml
+   - Widoczne tylko WYDZ_POL, WYDZ_OPS, DZKAT_OPS, wydz_ram (niebieska)
+     i dzewid_ram (czerwona) - pozostałe warstwy wyłączone
+   - Skala ustawiana na 1:5000 i blokowana
+
+3. STAN NA — podpowiedź z bazy taksatora
+   - Ustaw mapy (katalog), Uaktualnij metadane (katalog) i Ustaw mapę
+     podpowiadają datę z F_PARAMETER.EWID_STATE
+   - Bez bazy - jak dotąd 01.01.<bieżący rok>
+
+4. DOMYŚLNY FOLDER GMINY w oknach wyboru
+   - Przygotuj pomocnicze (UPUL): <gmina>\OGOLNE
+   - Podziel obrębami, Ustaw mapy (katalog), Eksportuj mapy (katalog):
+     folder gminy ustalany z ODDZ / WYDZ_POL w TOC
+
+5. DOPISZ KODY — po utworzeniu WYDZ_POL warstwa WYDZ (wszystkie warstwy
+   z tego pliku) jest usuwana z TOC; plik zostaje na dysku
+
+### Poprawki
+
+1. GENERUJ STRUKTURĘ MAP — uzupełnianie MUNICIP/COMMUNITY w EWID
+   - Rozpoznawana kolumna idDzialki (nowy EGiB) - bez pytania o kolumnę
+   - Okno wyboru kolumny (gdy potrzebne) z nazwą warstwy i opisem
+   - Komunikat z liczbą uzupełnionych i pominiętych obiektów
+
+
 Wersja 2.2 — zmiany wprowadzone 16.11.2026
 ------------------------------------------------
 
