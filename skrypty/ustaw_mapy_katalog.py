@@ -8,6 +8,7 @@ from .ustaw_mape import UstawMape, dopisz_ark_do_nazwy
 from .ustaw_mape import ustaw_leg as ustaw_leg_poj
 from .eksportuj_mapy_katalog import rodzaje_layoutow, folder_atlasow
 from .baza_wrapper import zapytaj_stan_na
+from .pomocnicze import domyslny_folder_gminy
 
 
 from .komunikaty import komunikat, anulowano
@@ -15,7 +16,8 @@ from .komunikaty import komunikat, anulowano
 
 def ustaw_mapy(iface):
     projects_folder = QFileDialog.getExistingDirectory(
-        iface.mainWindow(), "Wybierz katalog: ")
+        iface.mainWindow(), "Wybierz katalog gminy: ",
+        domyslny_folder_gminy())
     if not projects_folder:
         return anulowano()
 

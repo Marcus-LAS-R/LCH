@@ -10,7 +10,60 @@ from PyQt5.QtWidgets import QFileDialog
 from PyQt5.QtCore import QMetaType
 
 
-from .komunikaty import komunikat
+from .komunikaty import komunikat, loguj
+
+
+def folder_gminy(warstwa):
+    '''Folder gminy (ten z podfolderem OGOLNE) ustalony z lokalizacji
+    warstwy:
+    1) warstwa w _MAPY/<gmina>/<obreb>/SHP -> _MAPY/<gmina>
+    2) warstwa w _MAPY/SHP -> _MAPY/* z OGOLNE (jedna gmina albo ta,
+       której kod = MUNICIP z warstwy)
+    Zwraca ścieżkę albo None.'''
+    if warstwa is None:
+        return None
+    kat = os.path.dirname(os.path.abspath(
+        warstwa.dataProvider().dataSourceUri().split('|')[0]))
+
+    # 1) folder obrebu: .../<gmina>/<obreb>/SHP
+    gmina = os.path.dirname(os.path.dirname(kat))
+    if os.path.isdir(os.path.join(gmina, 'OGOLNE')):
+        return gmina
+
+    # 2) wspolny SHP w _MAPY: rodzenstwo z podfolderem OGOLNE
+    gminy = [os.path.dirname(x) for x in
+             sorted(glob.glob(os.path.join(os.path.dirname(kat), '*',
+                                           'OGOLNE')))
+             if os.path.isdir(x)]
+    if len(gminy) == 1:
+        return gminy[0]
+    if len(gminy) > 1:
+        try:
+            municip = str(next(warstwa.getFeatures())['MUNICIP'])
+        except Exception:
+            municip = ''
+        pasujace = [g for g in gminy
+                    if municip and os.path.basename(g).split('_')[0] ==
+                    municip]
+        if len(pasujace) == 1:
+            return pasujace[0]
+
+    loguj(f'Nie ustalono folderu gminy (z OGOLNE) dla warstwy '
+          f'{warstwa.name()} w {kat}', Qgis.Warning)
+    return None
+
+
+def domyslny_folder_gminy():
+    '''Folder gminy ustalony z warstwy w TOC (ODDZ, potem WYDZ_POL, potem
+    pierwsza wektorowa) - do podpowiadania w oknach wyboru katalogu.
+    Zwraca ścieżkę albo '' gdy nie da się ustalić.'''
+    proj = QgsProject.instance()
+    odniesienie = (proj.mapLayersByName('ODDZ')
+                   or proj.mapLayersByName('WYDZ_POL')
+                   or [x for x in proj.mapLayers().values()
+                       if isinstance(x, QgsVectorLayer)]
+                   or [None])[0]
+    return folder_gminy(odniesienie) or ''
 
 
 class SciezkaKonfiguracyjna:
@@ -213,11 +266,19 @@ class WarstwyPomocnicze():
         for war in ['OSP_PFT', 'miejscowosci', 'WODA_AFT', 'RZEKI_LFT', ]:
             self.przetnij_warstwe(war)
 
+    def _folder_ogolne(self):
+        '''Folder OGOLNE gminy jako domyślny katalog zapisu, a gdy nie da
+        się go ustalić - folder ODDZ.'''
+        gmina = folder_gminy(self.oddz)
+        if gmina:
+            return os.path.join(gmina, 'OGOLNE')
+        return self.oddz_kat
+
     def pobierz_katalog(self):
         self.kat = QFileDialog.getExistingDirectory(
             self.iface.mainWindow(),
             "Katalog do zapisania danych:",
-            self.oddz_kat)
+            self._folder_ogolne())
 
     def przygotuj_maske(self):
         maska_path = os.path.join(self.kat, "MASKA_AFT.shp")

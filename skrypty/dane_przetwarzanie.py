@@ -10,6 +10,7 @@ from PyQt5.QtCore import Qt, QMetaType
 import processing
 from collections import defaultdict
 from .planarize import Planarize
+from .pomocnicze import domyslny_folder_gminy
 
 
 from .komunikaty import komunikat, anulowano
@@ -42,7 +43,8 @@ def podziel_obrebami(iface):  # noqa
         return
 
     kat = QFileDialog.getExistingDirectory(
-        iface.mainWindow(), "Wybierz katalog: ")
+        iface.mainWindow(), "Wybierz katalog gminy: ",
+        domyslny_folder_gminy())
     if not kat:
         return anulowano()
 

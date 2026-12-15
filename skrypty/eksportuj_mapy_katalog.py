@@ -8,6 +8,7 @@ PROG_PASA_MM = 420
 
 
 from .komunikaty import komunikat, anulowano
+from .pomocnicze import domyslny_folder_gminy
 
 
 def _miesci_sie_w_A3(szer_mm, wys_mm):
@@ -64,7 +65,7 @@ class _EksportDialog(QDialog):
 
         folder_layout = QHBoxLayout()
         folder_layout.addWidget(QLabel('Katalog projektów:'))
-        self.folder_edit = QLineEdit()
+        self.folder_edit = QLineEdit(domyslny_folder_gminy())
         folder_layout.addWidget(self.folder_edit)
         btn = QPushButton('...')
         btn.setFixedWidth(30)

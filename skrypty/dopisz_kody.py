@@ -554,9 +554,33 @@ class DopiszKody(SprawdzWydzielenia):
             komunikat(
                 'OK', 'Metadane dopisane do wydzieleń', Qgis.Success)
         QgsProject.instance().addMapLayer(self.wpol)
+        self.usun_wydz_z_toc()
 
         self.koniec()
         return True
+
+    def usun_wydz_z_toc(self):
+        '''Usuwa z TOC wszystkie warstwy z pliku źródłowego WYDZ (plik
+        zostaje na dysku) i ustawia WYDZ_POL jako aktywną.'''
+        zrodlo = os.path.normcase(os.path.abspath(self.wydz_path))
+        proj = QgsProject.instance()
+        do_usuniecia = [
+            lyr for lyr in proj.mapLayers().values()
+            if lyr.id() != self.wpol.id() and lyr.providerType() == 'ogr'
+            and os.path.normcase(os.path.abspath(
+                lyr.dataProvider().dataSourceUri().split('|')[0])) == zrodlo
+        ]
+        nazwy = sorted({lyr.name() for lyr in do_usuniecia})
+        proj.removeMapLayers([lyr.id() for lyr in do_usuniecia])
+        self.wydz = None
+        self.iface.setActiveLayer(self.wpol)
+
+        if do_usuniecia:
+            QgsMessageLog.logMessage(
+                f'Usunięto z TOC warstwę źródłową {", ".join(nazwy)} '
+                f'({len(do_usuniecia)} szt., plik {self.wydz_path} '
+                'pozostaje na dysku)',
+                'LCH', Qgis.Info)
 
 
 # if __name__ == '__console__':
