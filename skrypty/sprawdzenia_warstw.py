@@ -12,6 +12,9 @@ from qgis.core import Qgis, QgsMessageLog, QgsFeatureRequest
 from PyQt5.QtWidgets import QMessageBox
 
 
+from .komunikaty import komunikat
+
+
 class SprawdzWydzielenia():
     """Klasa poboczna wymaga aby klasa dziedzicząca miałą już dodany wskaznik
     do wydz i bazy taksatora. Sprawdza poprawność pól w wydzieleniach, czy nie
@@ -89,7 +92,7 @@ class SprawdzWydzielenia():
 
     def spr_baza_polacz(self):
         if not self.baza.polacz():
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'BAZA',
                 'Nie udało się połączyć ze wskazaną bazą!',
                 Qgis.Critical,
@@ -102,7 +105,7 @@ class SprawdzWydzielenia():
 
     def spr_popr(self):
         if not self.wydz.isValid():
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'Wydzielenia',
                 'Nie mogę otworzyć warstwy do odczytu',
                 Qgis.Critical,
@@ -114,7 +117,7 @@ class SprawdzWydzielenia():
         """Metoda sprwdza układ wspł. warstwy, jeżeli nie jest to EPSG:2180,
         zwraca False"""
         if '2180' not in self.wydz.crs().authid().upper():
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'Wydzielenia',
                 'Warstwa ma inny układ współrzędnych niż PUWG92 (EPSG:2180)'
                 f' [Ustawiony w warstwie: {self.wydz.crs().authid()}]',
@@ -127,7 +130,7 @@ class SprawdzWydzielenia():
         pola = [x for x in ['WYDZ', 'ODDZ', 'ADR_LES']
                 if x not in self.wydz.dataProvider().fieldNameMap()]
         if len(pola) > 0:
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'Wydzielenia',
                 'Brak kolumn '+', '.join(pola)+' w warstwie',
                 Qgis.Critical,
@@ -169,7 +172,7 @@ class SprawdzWydzielenia():
             '\n   Znaleziono wydzieleń w bazie: ' + str(len(adr_b)) + '\n\n'
 
         if len(brakiw) > 0:
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'BAZA',
                 'W shp znajdują się wydzielenia, które nie są dopisane do ' +
                 'Bazy! Patrz log LCH',
@@ -188,7 +191,7 @@ class SprawdzWydzielenia():
                 self.wypis_sprawdzenia_wydz += str(b) + '\n'
 
         if len(brakib) > 0:
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'BAZA',
                 'W bazie znajdują się wydzielenia, które nie są dopisane do ' +
                 'warstwy! Patrz log LCH',
@@ -220,7 +223,7 @@ class SprawdzWydzielenia():
         adr_b = self.baza.pobierz_wydzielenia()
 
         if len(adr_w) != len(set(adr_b)):
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'wydzielenia [shp]',
                 'Połącz wydzielenia w multipoligony! (Spis w logu)',
                 Qgis.Critical,
@@ -250,7 +253,7 @@ class SprawdzWydzielenia():
         tab = self.baza.pobierz_wydz_na_innych_uz()
 
         if len(tab) > 0:
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'WYDZIELENIA NIELEŚNE',
                 'Odnaleziono wydzielenia nieleśne na użytkach nieleśnych',
                 Qgis.Critical,

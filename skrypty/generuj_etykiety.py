@@ -4,6 +4,13 @@ from qgis.core import QgsSpatialIndex, QgsGeometry, QgsRectangle, \
     Qgis, QgsVectorLayer, QgsCoordinateReferenceSystem, QgsVectorFileWriter, \
     QgsVectorLayerJoinInfo
 from PyQt5.QtCore import QMetaType
+from PyQt5.QtGui import QColor
+
+SKALA_ETYKIET = 5000
+KOLOR_RAMEK_DZKAT = QColor(227, 26, 28)  # czerwony obrys bledow DZKAT_OPS
+
+
+from .komunikaty import komunikat
 
 
 class GenerujPunkty():
@@ -535,7 +542,7 @@ class Etykietownik():
 
         self.wydz = QgsProject.instance().mapLayersByName('WYDZ_POL')
         if len(self.wydz) != 1:
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'BŁĄD', 'Nie odnalazałem warstwy WYDZ_POL', Qgis.Critical)
             return False
         self.wydz = self.wydz[0]
@@ -547,7 +554,7 @@ class Etykietownik():
 
         sc_dzewid = os.path.join(self.kat, 'DZKAT.shp')
         if not os.path.exists(sc_dzewid):
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'BŁĄD', 'Nie odnalazałem warstwy DZKAT w katalogu z WYDZ_POL',
                 Qgis.Critical)
             return False
@@ -751,6 +758,13 @@ class Etykietownik():
         crs = QgsCoordinateReferenceSystem("epsg:2180")
         plugin_dir = os.path.dirname(__file__)
 
+        # warstwy, ktore maja zostac widoczne po generowaniu
+        widoczne = [self.wydz]
+        self.wydz.loadNamedStyle(
+            os.path.abspath(
+                os.path.join(plugin_dir, '..', 'qml', 'WYDZ_mapy.qml')))
+        self.wydz.triggerRepaint()
+
         if len(lwydz) > 0:
             wlyr = QgsVectorLayer(
                 'Point?crs=epsg:2180&index=yes',
@@ -798,6 +812,7 @@ class Etykietownik():
                     os.path.join(plugin_dir, '..', 'qml', 'WYDZ_OPS_gen.qml'))
             )
             QgsProject.instance().addMapLayer(wydzielenia)
+            widoczne.append(wydzielenia)
 
         if len(lwydz_ram) > 0:
             wlyrm = QgsVectorLayer(
@@ -815,6 +830,7 @@ class Etykietownik():
             )
 
             QgsProject.instance().addMapLayer(wlyrm)
+            widoczne.append(wlyrm)
 
         if len(ldzewid) > 0:
             wdz = QgsVectorLayer(
@@ -840,6 +856,7 @@ class Etykietownik():
                     os.path.join(plugin_dir, '..', 'qml', 'DZKAT_OPS.qml'))
             )
             QgsProject.instance().addMapLayer(lyrdz)
+            widoczne.append(lyrdz)
 
         if len(ldzewid_ram) > 0:
             wdzr = QgsVectorLayer(
@@ -855,8 +872,42 @@ class Etykietownik():
                 os.path.abspath(
                     os.path.join(plugin_dir, '..', 'qml', 'A3.qml'))
             )
+            # ten sam styl co wydz_ram, tylko czerwony obrys
+            for sl in wdzr.renderer().symbol().symbolLayers():
+                if hasattr(sl, 'setStrokeColor'):
+                    sl.setStrokeColor(KOLOR_RAMEK_DZKAT)
+                else:
+                    sl.setColor(KOLOR_RAMEK_DZKAT)
 
             QgsProject.instance().addMapLayer(wdzr)
+            widoczne.append(wdzr)
+
+        self.ustaw_widok(widoczne)
+
+    def ustaw_widok(self, widoczne):
+        '''Pozostawia widoczne tylko podane warstwy (i ich grupy), ustawia
+        skalę 1:5000 i ją blokuje.'''
+        ids = {lyr.id() for lyr in widoczne}
+        root = QgsProject.instance().layerTreeRoot()
+
+        for wezel in root.findLayers():
+            wezel.setItemVisibilityChecked(wezel.layerId() in ids)
+        for grupa in root.findGroups(True):
+            grupa.setItemVisibilityChecked(False)
+        for wezel in root.findLayers():
+            if wezel.layerId() in ids:
+                wezel.setItemVisibilityCheckedParentRecursive(True)
+
+        canvas = self.iface.mapCanvas()
+        canvas.setScaleLocked(False)
+        canvas.zoomScale(SKALA_ETYKIET)
+        canvas.setScaleLocked(True)
+
+        komunikat(
+            'Generuj etykiety',
+            f'Widoczne: {", ".join(lyr.name() for lyr in widoczne)}; '
+            f'skala 1:{SKALA_ETYKIET} zablokowana',
+            Qgis.Info)
 
     def sprawdz_nakladanie_wydz(self):
         '''Metoda sprawdza jeszcze raz czy wszystkie wydzielenia mają

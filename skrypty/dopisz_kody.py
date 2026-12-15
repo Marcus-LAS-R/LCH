@@ -11,6 +11,9 @@ from .sprawdzenia_warstw import SprawdzWydzielenia
 _POLA_SCALANIA = ('layer', 'path')
 
 
+from .komunikaty import komunikat
+
+
 def _zapisz_shp_utf8(warstwa, sciezka_shp):
     """Zapisuje warstwę do shapefile'a w UTF-8, bez pól layer/path.
 
@@ -63,7 +66,7 @@ class DopiszKody(SprawdzWydzielenia):
         if baza_sc:
             self.baza = Baza(baza_sc)
         else:
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 "Błąd",
                 'Nie udało się połączyć z bazą danych',
                 Qgis.Critical)
@@ -390,16 +393,16 @@ class DopiszKody(SprawdzWydzielenia):
         wpol_sc = os.path.join(self.kat, "WYDZ_POL.shp")
         if os.path.normcase(os.path.abspath(self.wydz_path)) == \
                 os.path.normcase(os.path.abspath(wpol_sc)):
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'BŁĄD', 'Wskaż warstwę WYDZ, a nie WYDZ_POL',
                 Qgis.Critical, 10)
             return False
-        ok, komunikat = _zapisz_shp_utf8(self.wydz, wpol_sc)
+        ok, blad_zapisu = _zapisz_shp_utf8(self.wydz, wpol_sc)
         if not ok:
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'BŁĄD',
                 'Nie udało się zapisać WYDZ_POL (jeśli jest otwarta '
-                'w projekcie, usuń ją z warstw): ' + komunikat,
+                'w projekcie, usuń ją z warstw): ' + blad_zapisu,
                 Qgis.Critical, 10)
             return False
 
@@ -526,7 +529,7 @@ class DopiszKody(SprawdzWydzielenia):
                         adr + " - Blad generowania kodu - " +
                         self.sl[adr][4] + " - " + str(kod),
                         "LCH")
-                    self.iface.messageBar().pushMessage(
+                    komunikat(
                         'UWAGA',
                         'Probemy przy generowaniu kodów, zobacz log',
                         Qgis.Warning)
@@ -539,7 +542,7 @@ class DopiszKody(SprawdzWydzielenia):
         for k, it in sl_dop.items():
             self.wpol_data.changeAttributeValues({k: it})
         if len(brak_opisu) > 0:
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'BŁĘDY', 'Nie dopisano wszystkich atrybutów', Qgis.Warning)
 
             QgsMessageLog.logMessage(
@@ -548,7 +551,7 @@ class DopiszKody(SprawdzWydzielenia):
             )
 
         else:
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'OK', 'Metadane dopisane do wydzieleń', Qgis.Success)
         QgsProject.instance().addMapLayer(self.wpol)
 

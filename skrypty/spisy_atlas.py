@@ -8,6 +8,9 @@ from .baza_wrapper import Baza
 from collections import defaultdict
 
 
+from .komunikaty import komunikat
+
+
 class recursivedefaultdict(defaultdict):
     def __init__(self):
         self.default_factory = type(self)
@@ -22,7 +25,7 @@ class GenerujSpisAtlasow():
         try:
             os.stat(self.kat)
         except:  # nopep8
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'Uwaga',
                 'Nie udało się znaleźć podanego katalogu',
                 level=Qgis.Critical)
@@ -150,7 +153,7 @@ class GenerujSpisAtlasow():
             open(os.path.join(self.kat, ob+'_DZKAT.csv'),
                  'wb').write(wypDz.encode('cp1250'))
 
-        self.iface.messageBar().pushMessage(
+        komunikat(
             'OK',
             'Zapisano spisy wydzieleń i działek w wybranym katalogu',
             level=Qgis.Success)

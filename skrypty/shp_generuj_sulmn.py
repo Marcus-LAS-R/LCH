@@ -15,6 +15,9 @@ from PyQt5.QtCore import QVariant, QMetaType
 from .baza_wrapper import Baza, znajdz_baze_do_wydz
 
 
+from .komunikaty import komunikat
+
+
 class recursivedefaultdict(defaultdict):
     def __init__(self):
         self.default_factory = type(self)
@@ -51,7 +54,7 @@ class GenerujSulmn(object):
             self.wydz = wydz_dopisane
 
         if self.wydz is False:
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'Error', "Brak warstwy WYDZ_POL/WYDZ_DOPISANE w TOC!",
                 level=Qgis.Critical)
             return
@@ -131,7 +134,7 @@ class GenerujSulmn(object):
                    ]
         for w in warstwa:
             if not os.path.isfile(os.path.join(self.kat, w+'.shp')):
-                self.iface.messageBar().pushMessage(
+                komunikat(
                     'Error',
                     "Brak warstwy "+w+" w katalogu z WYDZ_POL!",
                     level=Qgis.Critical)
@@ -151,7 +154,7 @@ class GenerujSulmn(object):
 
         if len([x.name() for x in self.dzkat.fields()
                 if x.name() in dzkat_pola]) != len(dzkat_pola):
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'Error',
                 u'Brakuje niezbędnych kolumn w DZKAT: '+','.join(
                     [w for w in dzkat_pola if w not in
@@ -162,7 +165,7 @@ class GenerujSulmn(object):
         wydz_pola = ['ADR_LES', 'L_EWID', ]
         if len([x.name() for x in self.wydz.fields()
                 if x.name() in wydz_pola]) != len(wydz_pola):
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'Error',
                 u'Brakuje niezbędnych kolumn w WYDZ_POL: '+','.join(
                     [w for w in wydz_pola if w not in
@@ -184,7 +187,7 @@ class GenerujSulmn(object):
         if len([x.name() for x in self.ls.fields() if x.name() in ls_pola]) !=\
                 len(ls_pola):
 
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'Error',
                 u'Brakuje niezbędnych kolumn w LS-ach: '+','.join(
                     [w for w in ls_pola if w not in
@@ -204,7 +207,7 @@ class GenerujSulmn(object):
             pnsw_pola = ['ADR_BDL', 'KOD_PNSW', 'NR_PNSW', 'ID', ]
             if len([x.name() for x in self.pnsw.fields()
                     if x.name() in pnsw_pola]) != 4:
-                self.iface.messageBar().pushMessage(
+                komunikat(
                     'Error',
                     'Brakuje niezbędnych kolumn w PNSW: '+','.join([
                         w for w in pnsw_pola if w not in
@@ -220,7 +223,7 @@ class GenerujSulmn(object):
         # sciezka do bazy juz ustalona w __init__ (na potrzeby folderu
         # "surowe"), tu tylko sprawdzamy polaczenie
         if not self.baza_sc:
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'Error',
                 'Nie udało się połączyć z bazą taksatora',
                 level=Qgis.Critical)
@@ -228,7 +231,7 @@ class GenerujSulmn(object):
 
         self.baza = Baza(self.baza_sc)
         if not self.baza.polacz():
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'Error',
                 'Nie udało się połączyć z bazą taksatora',
                 level=Qgis.Critical)
@@ -808,57 +811,57 @@ class GenerujSulmn(object):
 
     def generujWarstwy(self):
         # metoda zbiorcza do wygenerowania wszystkich warstwy do SULMN
-        self.iface.messageBar().pushMessage(
+        komunikat(
             'Przetwarzam', 'DZKAT', Qgis.Success,
         )
         self.przygotujDzkat()
         self.iface.messageBar().clearWidgets()
-        self.iface.messageBar().pushMessage(
+        komunikat(
             'Przetwarzam', 'WYDZ', Qgis.Success,
         )
         self.przygotujWydz()
         self.iface.messageBar().clearWidgets()
-        self.iface.messageBar().pushMessage(
+        komunikat(
             'Przetwarzam', 'Uzytki', Qgis.Success,
         )
         self.przygotujUzytki()
         self.iface.messageBar().clearWidgets()
-        self.iface.messageBar().pushMessage(
+        komunikat(
             'Przetwarzam', 'PNSW', Qgis.Success,
         )
         self.przygotujPnsw()
         self.iface.messageBar().clearWidgets()
-        self.iface.messageBar().pushMessage(
+        komunikat(
             'Przetwarzam', 'OsPKT', Qgis.Success,
         )
         self.przygotujOsPkt()
         self.iface.messageBar().clearWidgets()
-        self.iface.messageBar().pushMessage(
+        komunikat(
             'Przetwarzam', 'O_PODST', Qgis.Success,
         )
         self.przygotujOpodst()
         self.iface.messageBar().clearWidgets()
-        self.iface.messageBar().pushMessage(
+        komunikat(
             'Przetwarzam', 'DOTNIJ_UZYTKI', Qgis.Success,
         )
         self.przygotujUzytkiOpodst()
         self.iface.messageBar().clearWidgets()
-        self.iface.messageBar().pushMessage(
+        komunikat(
             'Przetwarzam', 'Lokalizacja opisów POW', Qgis.Success,
         )
         self.generujLokalizacjeOpisow('POW', 'OP_POW', ['ID', 'ADR_BDL'])
         self.iface.messageBar().clearWidgets()
-        self.iface.messageBar().pushMessage(
+        komunikat(
             'Przetwarzam', 'ODDZIAL', Qgis.Success,
         )
         self.generujOddzialy()
         self.iface.messageBar().clearWidgets()
-        self.iface.messageBar().pushMessage(
+        komunikat(
             'Przetwarzam', 'Lokalizacja opisów ODDZIAL', Qgis.Success,
         )
         self.generujLokalizacjeOpisow('ODDZIAL', 'OP_ODDZ', ['ID', 'ADR_BDL'])
         self.iface.messageBar().clearWidgets()
-        self.iface.messageBar().pushMessage(
+        komunikat(
             'ZAKONCZONO', 'sukcesem', Qgis.Success, 10
         )
 
@@ -870,5 +873,5 @@ class GenerujSulmn(object):
         self.linie = None
         shutil.rmtree(self.kattemp, ignore_errors=True)
 
-        self.iface.messageBar().pushMessage(
+        komunikat(
             'OK', 'Zakończono generowanie SULMN', level=Qgis.Success)

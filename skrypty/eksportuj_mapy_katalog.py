@@ -7,6 +7,9 @@ from PyQt5.QtWidgets import (QFileDialog, QDialog, QDialogButtonBox,
 PROG_PASA_MM = 420
 
 
+from .komunikaty import komunikat, anulowano
+
+
 def _miesci_sie_w_A3(szer_mm, wys_mm):
     # 1 mm tolerancji na zaokrąglenia — ten sam próg co w drukuj_mapy_katalog
     return min(szer_mm, wys_mm) <= 298 and max(szer_mm, wys_mm) <= 421
@@ -106,7 +109,7 @@ class _EksportDialog(QDialog):
 def eksportuj_mapy(iface):
     dlg = _EksportDialog(iface.mainWindow())
     if dlg.exec_() != QDialog.Accepted:
-        return
+        return anulowano()
 
     projects_folder = dlg.folder
     if not projects_folder:
@@ -238,7 +241,7 @@ def eksportuj_mapy(iface):
         QgsMessageLog.logMessage(
             'Pominięte (brak layoutu): ' + ', '.join(pomiete), 'LCH', Qgis.Warning)
     if wykonane > 0 and bledne == 0 and not pomiete:
-        iface.messageBar().pushMessage(
+        komunikat(
             'OK', 'Wyeksportowano map: ' + str(wykonane), Qgis.Success)
     else:
         msg = 'Wyeksportowano: ' + str(wykonane)
@@ -246,7 +249,7 @@ def eksportuj_mapy(iface):
             msg += ', błędów: ' + str(bledne)
         if pomiete:
             msg += ', pominięto (brak layoutu): ' + str(len(pomiete))
-        iface.messageBar().pushMessage('PROBLEMY', msg, Qgis.Warning)
+        komunikat('PROBLEMY', msg, Qgis.Warning)
 
 
 def _polacz_pasy(pasy, plot_folder):

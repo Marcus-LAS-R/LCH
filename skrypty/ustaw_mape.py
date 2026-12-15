@@ -4,11 +4,14 @@ import re
 from datetime import datetime
 from qgis.core import QgsProject, Qgis, QgsLayoutSize, QgsUnitTypes, \
     QgsRectangle, QgsLayoutItemMap, QgsLayoutPoint, QgsLayoutItemLabel
-from .baza_wrapper import Baza, znajdz_baze_do_wydz
+from .baza_wrapper import Baza, znajdz_baze_do_wydz, zapytaj_stan_na
 from PyQt5.QtGui import QFont, QColor
 from PyQt5.QtWidgets import QInputDialog
 
 _ARKUSZ_RE = re.compile(r'^A(\d+)$')
+
+
+from .komunikaty import komunikat
 
 
 def dopisz_ark_do_nazwy(sciezka):
@@ -41,7 +44,7 @@ def zapisz_z_przyrostkiem_ark(iface, m):
     if os.path.isfile(stara_sciezka):
         os.remove(stara_sciezka)
 
-    iface.messageBar().pushMessage(
+    komunikat(
         'OK',
         f'Wykryto {len(m.arkusze)} arkuszy — projekt zapisano jako '
         f'{os.path.basename(nowa_sciezka)}',
@@ -71,7 +74,7 @@ class UstawMape():
                 self.mr = val
 
         if self.oddz is False:
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'BŁĄD', 'Nie znaleziono warstwy ODDZ w TOC!', Qgis.Warning, 0
             )
             return False
@@ -89,7 +92,7 @@ class UstawMape():
             if klucz in sr:
                 return sr[klucz]
 
-        self.iface.messageBar().pushMessage(
+        komunikat(
             'BŁĄD',
             "Nie znaleziono ramki głównej mapy w warstwie MapRam "
             "(brak obiektu z polem RAMKA='M')",
@@ -265,7 +268,7 @@ class UstawMape():
         self.arkusze = []
         self.layouty_do_eksportu = []
         if self.mr.featureCount() == 0:
-            self.iface.messageBar().pushMessage('Error',
+            komunikat('Error',
                                                 u'Brak poligonów w MapRamie',
                                                 level=Qgis.Critical)
             return False
@@ -336,7 +339,7 @@ class UstawMape():
         self.mn = QgsProject.instance().layoutManager()
         self.lay = self.mn.layouts()[0]
         if len(self.mn.layouts()) != 1:
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'Błąd',
                 'Obsługiwany jest tylko jeden layout w pliku projektu',
                 Qgis.Critical,
@@ -348,7 +351,7 @@ class UstawMape():
         # obrebu od WYDZ_POL, dla pozostalych map od ODDZ
         if self.lay.name()[:16] == 'MAPA_PRZEGLADOWA':
             if self.wydz is False:
-                self.iface.messageBar().pushMessage(
+                komunikat(
                     'BŁĄD',
                     'Nie udało się odnaleźć warstwy WYDZ_POL w TOC',
                     Qgis.Critical,
@@ -362,7 +365,7 @@ class UstawMape():
             db_path = znajdz_baze_do_wydz(self.iface, self.oddz)
 
         if db_path is False:
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'BŁĄD',
                 'Nie udało się odnaleźć bazy w katalogach nadrzędnych',
                 Qgis.Critical,
@@ -373,7 +376,7 @@ class UstawMape():
         # sprawdz czy pobrana sciezka do bazy jest poprawna
         self.baza = Baza(db_path)
         if not self.baza.polacz():
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'BŁĄD',
                 'Nie udało się połączyć z bazą',
                 Qgis.Critical,
@@ -418,10 +421,7 @@ class UstawMape():
 
     def zmien_meta_data(self):
         """Zmien date w mapie"""
-        stan_na, ok = QInputDialog.getText(
-            None, 'Podaj stan na:', 'Stan na:',
-            text='01.01.'+str(datetime.now().year)
-        )
+        stan_na, ok = zapytaj_stan_na(None, sciezka_bazy=self.baza.baza)
         if not ok:
             self.zmien_meta()
             return
@@ -477,7 +477,7 @@ def ustaw_leg(iface):
             atlas = val
 
     if atlas is False:
-        iface.messageBar().pushMessage(
+        komunikat(
             'BŁĄD',
             'Nie udało się odnaleźć ATLAS_AFT',
             Qgis.Critical,

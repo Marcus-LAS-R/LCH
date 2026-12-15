@@ -9,6 +9,9 @@ from PyQt5.QtWidgets import QDialog, QMessageBox
 from .ui.ui_mapram import Ui_Dialog
 
 
+from .komunikaty import komunikat, anulowano
+
+
 def _znormalizuj(sciezka):
     return os.path.normcase(os.path.abspath(sciezka))
 
@@ -50,7 +53,7 @@ class GenerujMapRam():
 
         # jezeli uzytkownik zrezygnował z generowania
         if not self.dd.go_flag:
-            return
+            return anulowano()
 
         # lista [[gm, obr], ...] ktorych nie udalo sie ustawic automatycznie
         self.doSpr = []
@@ -70,7 +73,7 @@ class GenerujMapRam():
                     self.wydz = lyr
 
         if self.wydz is False:
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'Error', "Brak wymaganej warstwy w TOC!",
                 level=Qgis.Critical)
             return
@@ -103,7 +106,7 @@ class GenerujMapRam():
             if lyr.name() == "ODDZ":
                 oddz = lyr
         if oddz is False:
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'Error', 'Opcja "Cały obręb na mapie" wymaga warstwy ODDZ '
                 'w TOC!', level=Qgis.Critical)
             return False
@@ -111,7 +114,7 @@ class GenerujMapRam():
         nazwy = [f.name() for f in oddz.fields()]
         braki = [x for x in ['MUNICIP', 'COMMUNITY'] if x not in nazwy]
         if braki:
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'Error', "Brak niezbędnych pól w warstwie ODDZ - " +
                 ",".join(braki), level=Qgis.Critical)
             return False
@@ -137,7 +140,7 @@ class GenerujMapRam():
         pola = [x for x in [f.name() for f in self.wydz.fields().toList()]
                 if x in ['MUNICIP', 'COMMUNITY', 'ADR_LES', ]]
         if len(pola) != 3:
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'Error',
                 "Brak niezbędnych pól w warstwie - "+",".join(
                     [x for x in ['MUNICIP', 'COMMUNITY', 'ADR_LES', ]
@@ -239,7 +242,7 @@ class GenerujMapRam():
         pola = [x for x in [f.name() for f in self.wydz.fields().toList()]
                 if x in ['MUNICIP', 'COMMUNITY', ]]
         if len(pola) != 2:
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'Error',
                 "Brak niezbędnych pól w warstwie - "+",".join(
                     [x for x in ['MUNICIP', 'COMMUNITY', ]
@@ -399,7 +402,7 @@ class GenerujMapRam():
                         )
 
         if len(self.doSpr) > 0:
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'Uwaga',
                 u'Sprawdź log - wystąpiły problemy!',
                 level=Qgis.Warning)
@@ -421,7 +424,7 @@ class GenerujMapRam():
         zapisano = self._zapiszMapRam()
 
         if zapisano and len(self.doSpr) == 0:
-            self.iface.messageBar().pushMessage(
+            komunikat(
                     'OK',
                     u'Warstwa MapRam zapisana na dysku',
                     level=Qgis.Success)
@@ -455,7 +458,7 @@ class GenerujMapRam():
         blad = wynik[0] if isinstance(wynik, tuple) else wynik
         if blad != QgsVectorFileWriter.NoError:
             opis = wynik[1] if isinstance(wynik, tuple) else ''
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'BŁĄD', u'Nie udało się zapisać MapRam.shp: ' + str(opis),
                 level=Qgis.Critical)
             return False
@@ -469,7 +472,7 @@ class GenerujMapRam():
         self.ramkiKl (brakujace pola, np. 'skala' w starych MapRamach, sa
         dopisywane)."""
         if lyr.isEditable():
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'BŁĄD', u'Warstwa ' + lyr.name() + u' jest w trybie edycji - '
                 u'zakończ edycję i wygeneruj MapRam ponownie',
                 level=Qgis.Critical)
@@ -499,7 +502,7 @@ class GenerujMapRam():
         lyr.updateExtents()
         lyr.triggerRepaint()
         if not ok:
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'BŁĄD', u'Nie udało się zaktualizować warstwy ' + lyr.name(),
                 level=Qgis.Critical)
         return ok

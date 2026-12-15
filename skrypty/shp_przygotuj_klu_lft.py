@@ -8,6 +8,9 @@ from PyQt5.QtWidgets import QInputDialog
 import processing
 
 
+from .komunikaty import komunikat
+
+
 def uzupelnij_municip_community(iface, warstwa):
     """Dodaje pola MUNICIP/COMMUNITY (jeśli brak) i uzupełnia je na
     podstawie pola adresowego (G5IDD -> IDENTYFIKA -> IDKONTURU -> pytanie
@@ -30,17 +33,20 @@ def uzupelnij_municip_community(iface, warstwa):
     # 2. Uzupełnij MUNICIP i COMMUNITY z pola adresowego
     flds_map = {x.name().upper(): x.name()
                 for x in warstwa.dataProvider().fields().toList()}
-    if 'G5IDD' in flds_map:
-        pole = flds_map['G5IDD']
-    elif 'IDENTYFIKA' in flds_map:
-        pole = flds_map['IDENTYFIKA']
-    elif 'IDKONTURU' in flds_map:
-        pole = flds_map['IDKONTURU']
-    else:
+    znane = ['G5IDD', 'IDENTYFIKA', 'IDKONTURU', 'IDDZIALKI']
+    pole = next((flds_map[k] for k in znane if k in flds_map), None)
+    if pole is None:
         kols = sorted(warstwa.dataProvider().fieldNameMap().keys())
         dlg = QInputDialog(iface.mainWindow())
-        dlg.setWindowTitle('Wybierz kolumnę z adresem administracyjnym')
-        dlg.setLabelText('Nazwa kolumny')
+        dlg.setWindowTitle(
+            f'Warstwa {warstwa.name()}: wybierz kolumnę z adresem '
+            'administracyjnym')
+        dlg.setLabelText(
+            f'W warstwie {warstwa.name()} nie znaleziono kolumny '
+            f'{" / ".join(znane)}.\n'
+            'Wskaż kolumnę z identyfikatorem typu 120106_5.0001.123 - '
+            'z niej zostaną uzupełnione\n'
+            'pola MUNICIP (znaki 5-8) i COMMUNITY (znaki 10-13).')
         dlg.setComboBoxItems(kols)
         dlg.resize(500, dlg.height())
         if not dlg.exec_():
@@ -49,6 +55,7 @@ def uzupelnij_municip_community(iface, warstwa):
 
     fnm = warstwa.dataProvider().fieldNameMap()
     sl = {}
+    pominiete = 0
     for feat in warstwa.getFeatures(
             QgsFeatureRequest().setFlags(QgsFeatureRequest.NoGeometry)):
         adr = feat[pole]
@@ -57,10 +64,24 @@ def uzupelnij_municip_community(iface, warstwa):
                 fnm['COMMUNITY']: str(adr)[9:13],
                 fnm['MUNICIP']: str(adr)[4:8].replace('_', ''),
             }
+        else:
+            pominiete += 1
 
     warstwa.startEditing()
     warstwa.dataProvider().changeAttributeValues(sl)
     warstwa.commitChanges()
+
+    komunikat(
+        'OK',
+        f'{warstwa.name()}: uzupełniono MUNICIP/COMMUNITY z kolumny '
+        f'{pole} ({len(sl)} obiektów)',
+        Qgis.Info)
+    if pominiete:
+        komunikat(
+            'UWAGA',
+            f'{warstwa.name()}: {pominiete} obiektów z pustą lub za krótką '
+            f'wartością w kolumnie {pole} - MUNICIP/COMMUNITY nieuzupełnione',
+            Qgis.Warning)
     return True
 
 
@@ -94,7 +115,7 @@ def przygotuj_klu_lft(iface):
             break
 
     if not klu:
-        iface.messageBar().pushMessage(
+        komunikat(
             'BŁĄD', 'Nie znaleziono warstwy KLU w TOC', Qgis.Critical)
         return
 
@@ -107,5 +128,5 @@ def przygotuj_klu_lft(iface):
     QgsProject.instance().addMapLayer(klu_aft)
     QgsProject.instance().addMapLayer(klu_lft)
 
-    iface.messageBar().pushMessage(
+    komunikat(
         'OK', 'KLU_AFT i KLU_LFT przygotowane', Qgis.Success)

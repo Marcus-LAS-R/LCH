@@ -5,6 +5,9 @@ from qgis.gui import QgsMessageBar
 from collections import defaultdict
 
 
+from .komunikaty import komunikat
+
+
 class recursivedefaultdict(defaultdict):
     def __init__(self):
         self.default_factory = type(self)
@@ -22,14 +25,14 @@ class Planarize(object):
                 self.lyr = warstwa
                 self.lyr.name()
         except:  # noqa
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'UWAGA',
                 u'Brak wskazanej warstwy',
                 level=QgsMessageBar.WARNING)
             return
 
         if self.lyr.wkbType() not in [2, 5]:
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'UWAGA',
                 u'Wskazana warstwa nie jest liniowa',
                 Qgis.Warning)

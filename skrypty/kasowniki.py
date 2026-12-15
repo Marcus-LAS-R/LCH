@@ -10,6 +10,9 @@ from PyQt5.QtGui import QColor
 from collections import defaultdict
 
 
+from .komunikaty import komunikat
+
+
 class recursivedefaultdict(defaultdict):
     def __init__(self):
         self.default_factory = type(self)
@@ -21,7 +24,7 @@ class GenerujKasowniki():
         self.iface = iface
         self.wydz = QgsProject.instance().mapLayersByName("WYDZ_POL")
         if len(self.wydz) == 0:
-            self.iface.messageBar().pushMessage('Error',
+            komunikat('Error',
                                                 "Brak warstwy WYDZ_POl w TOC!",
                                                 Qgis.Critical)
             print("Nie znaleziono warstwy WYDZ_POL w otwartych warstwach!")
@@ -81,7 +84,7 @@ class GenerujKasowniki():
             "UTF-8",
             crs,
             "ESRI Shapefile")
-        self.iface.messageBar().pushMessage(
+        komunikat(
             'Uwaga',
             u'Warstwa kasowników zapisana na dysku',
             Qgis.Success)

@@ -69,6 +69,79 @@ from shutil import copyfile
 #     return False
 
 
+from .komunikaty import komunikat, loguj
+
+
+def szukaj_bazy_w_gore(kat):
+    """Szuka bazy taksatora od katalogu kat w górę drzewa - pierwszy
+    katalog, w którym leży dokładnie jedna baza. Zwraca ścieżkę albo None."""
+    wzorzec = '*.mdb' if platform.system()[:3] == 'Win' else '*.sqlite'
+    szukany = os.path.abspath(kat)
+    while True:
+        kandydaci = glob.glob(os.path.join(szukany, wzorzec))
+        if len(kandydaci) == 1:
+            return kandydaci[0]
+        nadrzedny = os.path.dirname(szukany)
+        if nadrzedny == szukany:
+            return None
+        szukany = nadrzedny
+
+
+def stan_na_z_bazy(sciezka_bazy):
+    """Zwraca F_PARAMETER.EWID_STATE z bazy jako 'dd.mm.rrrr' albo None."""
+    if not sciezka_bazy:
+        return None
+    b = Baza(sciezka_bazy)
+    try:
+        if not b.polacz():
+            return None
+        wynik = b.pobierz('SELECT EWID_STATE FROM F_PARAMETER')
+    except Exception as e:
+        loguj(f'Nie udało się odczytać EWID_STATE z {sciezka_bazy}: {e}',
+              Qgis.Warning)
+        return None
+    finally:
+        b.zamknij()
+
+    if not wynik or wynik[0][0] in (None, ''):
+        return None
+    wartosc = wynik[0][0]
+    if isinstance(wartosc, datetime):
+        return wartosc.strftime('%d.%m.%Y')
+    # sqlite - data jako tekst
+    tekst = str(wartosc).strip()
+    for fmt in ('%Y-%m-%d %H:%M:%S', '%Y-%m-%d', '%d.%m.%Y',
+                '%d/%m/%Y %H:%M:%S', '%d/%m/%Y'):
+        try:
+            return datetime.strptime(tekst, fmt).strftime('%d.%m.%Y')
+        except ValueError:
+            pass
+    return None
+
+
+def zapytaj_stan_na(parent, sciezka_bazy=None, kat=None):
+    """Okno 'Podaj stan na' z podpowiedzią EWID_STATE z bazy taksatora.
+    Bazę bierze z sciezka_bazy, a gdy jej brak - szuka od kat w górę.
+    Zwraca (stan_na, ok) jak QInputDialog.getText."""
+    from PyQt5.QtWidgets import QInputDialog
+
+    if not sciezka_bazy and kat:
+        sciezka_bazy = szukaj_bazy_w_gore(kat)
+
+    stan = stan_na_z_bazy(sciezka_bazy)
+    if stan:
+        opis = f'Stan na (EWID_STATE z bazy {os.path.basename(sciezka_bazy)}):'
+        loguj(f'Podpowiedź stanu na {stan} z bazy {sciezka_bazy}')
+    else:
+        stan = '01.01.' + str(datetime.now().year)
+        opis = 'Stan na (nie odczytano z bazy - domyślnie 01.01.bieżący rok):'
+        loguj('Nie odczytano EWID_STATE z bazy taksatora '
+              f'({sciezka_bazy or "bazy nie znaleziono"}) - podpowiedź '
+              f'{stan}', Qgis.Warning)
+
+    return QInputDialog.getText(parent, 'Podaj stan na:', opis, text=stan)
+
+
 def znajdz_baze_do_wydz(iface, wydzlyr=False):
     if wydzlyr is not False:
         wydz = wydzlyr
@@ -81,26 +154,11 @@ def znajdz_baze_do_wydz(iface, wydzlyr=False):
         wydz_sc = wydz.dataProvider().dataSourceUri().split("|")[0]
         kat = os.path.dirname(wydz_sc)
 
-        wzorzec = '*.mdb' if platform.system()[:3] == 'Win' else '*.sqlite'
-
         try:
-            szukany = os.path.abspath(kat)
-            korzen = os.path.abspath(os.sep)
-            znaleziona = []
-            while True:
-                kandydaci = glob.glob(os.path.join(szukany, wzorzec))
-                if len(kandydaci) == 1:
-                    znaleziona = kandydaci
-                    break
-                if szukany == korzen:
-                    break
-                nadrzedny = os.path.dirname(szukany)
-                if nadrzedny == szukany:
-                    break
-                szukany = nadrzedny
-            bTemp = znaleziona
+            znaleziona = szukaj_bazy_w_gore(kat)
+            bTemp = [znaleziona] if znaleziona else []
         except:  # nopep8
-            iface.messageBar().pushMessage(
+            komunikat(
                 'BŁĄD',
                 'Nie udało się odnaleźć bazy - wysyp',
                 Qgis.Critical,
@@ -121,13 +179,13 @@ def znajdz_baze_do_wydz(iface, wydzlyr=False):
             baza.zamknij()
             return os.path.abspath(bTemp[0])
         else:
-            iface.messageBar().pushMessage(
+            komunikat(
                 'Baza',
                 'Nie udało się pobrać danych z bazy',
                 Qgis.Critical,
                 10)
     else:
-        iface.messageBar().pushMessage(
+        komunikat(
             'Baza',
             'Nie udało się pobrać danych z bazy',
             Qgis.Critical,

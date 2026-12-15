@@ -19,6 +19,9 @@ from .baza_wrapper import Baza, znajdz_baze_do_wydz
 from .shp_generuj_sulmn import GenerujSulmn
 
 
+from .komunikaty import komunikat
+
+
 class GenerujSulmnSpr(GenerujSulmn):
     def __init__(self, iface):
         super(GenerujSulmnSpr, self).__init__(iface)
@@ -31,7 +34,7 @@ class GenerujSulmnSpr(GenerujSulmn):
                 self.wydz = lyr
 
         if self.wydz is False:
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'Error', "Brak warstwy WYDZ_POl w TOC!", level=Qgis.Critical)
             return
 
@@ -120,7 +123,7 @@ class GenerujSulmnSpr(GenerujSulmn):
         clipboard = QApplication.clipboard()
         clipboard.setText(self.catsulmn)
         self.iface.messageBar().clearWidgets()
-        self.iface.messageBar().pushMessage(
+        komunikat(
             'OK',
             'Sciezka do wygenerowanego projektu zostala skopiowana do schowka',
             Qgis.Success

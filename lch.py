@@ -36,6 +36,7 @@ from .skrypty import genMapRam, ustaw_mape, ustawMapRam, pomocnicze, \
     ustaw_mapy_katalog, eksportuj_mapy_katalog, spisy_atlas, \
     shp_generuj_sulmn, uzupelnij_meta, struktura, generuj_krzewy, \
     shp_sulmn_spr, shp_przygotuj_klu_lft, drukuj_mapy_katalog
+from .skrypty.komunikaty import uruchom
 
 
 
@@ -188,171 +189,171 @@ class Lch:
             QIcon(os.path.join(self.plugin_dir, 'ico', 'struk.png')),
             'Generuj strukturę map',
             self.iface.mainWindow())
-        self.a_struk.triggered.connect(self.generuj_strukture)
+        self._polacz(self.a_struk, self.generuj_strukture)
 
         self.a_mapram = QAction(
             QIcon(os.path.join(self.plugin_dir, 'ico', 'genMapRam.png')),
             'Generuj MapRam',
             self.iface.mainWindow())
-        self.a_mapram.triggered.connect(self.generuj_mapram)
+        self._polacz(self.a_mapram, self.generuj_mapram)
 
         self.a_szer900 = QAction(
             QIcon(os.path.join(self.plugin_dir, 'ico', 'szer900.png')),
             'Ustaw szer mapy na 90cm',
             self.iface.mainWindow())
-        self.a_szer900.triggered.connect(self.ustaw_szer900)
+        self._polacz(self.a_szer900, self.ustaw_szer900)
 
         self.a_dodaj_wyn = QAction(
             QIcon(os.path.join(self.plugin_dir, 'ico', 'dodajRec.png')),
             'Dodaj wyniesienie',
             self.iface.mainWindow())
-        self.a_dodaj_wyn.triggered.connect(self.dodaj_wyniesienie)
+        self._polacz(self.a_dodaj_wyn, self.dodaj_wyniesienie)
 
         self.a_dopisz_xy = QAction(
             QIcon(os.path.join(self.plugin_dir, 'ico', 'dopiszXY.png')),
             'Dopisz wsp wierzchołka',
             self.iface.mainWindow())
-        self.a_dopisz_xy.triggered.connect(self.dopisz_xy)
+        self._polacz(self.a_dopisz_xy, self.dopisz_xy)
 
         self.a_wys900 = QAction(
             QIcon(os.path.join(self.plugin_dir, 'ico', 'wys900.png')),
             'Ustaw wys mapy na 90cm',
             self.iface.mainWindow())
-        self.a_wys900.triggered.connect(self.ustaw_wys900)
+        self._polacz(self.a_wys900, self.ustaw_wys900)
 
         self.a_szerA3 = QAction(
             QIcon(os.path.join(self.plugin_dir, 'ico', 'szerA3.png')),
             'Ustaw szer mapy na A3',
             self.iface.mainWindow())
-        self.a_szerA3.triggered.connect(self.ustaw_szerA3)
+        self._polacz(self.a_szerA3, self.ustaw_szerA3)
 
         self.a_wysA3 = QAction(
             QIcon(os.path.join(self.plugin_dir, 'ico', 'wysA3.png')),
             'Ustaw wys mapy na A3',
             self.iface.mainWindow())
-        self.a_wysA3.triggered.connect(self.ustaw_wysA3)
+        self._polacz(self.a_wysA3, self.ustaw_wysA3)
 
         self.a_szer = QAction(
             QIcon(os.path.join(self.plugin_dir, 'ico', 'szer.png')),
             'Ustaw szer mapy na podana',
             self.iface.mainWindow())
-        self.a_szer.triggered.connect(self.ustaw_szer)
+        self._polacz(self.a_szer, self.ustaw_szer)
 
         self.a_wys = QAction(
             QIcon(os.path.join(self.plugin_dir, 'ico', 'wys.png')),
             'Ustaw wys mapy na podana',
             self.iface.mainWindow())
-        self.a_wys.triggered.connect(self.ustaw_wys)
+        self._polacz(self.a_wys, self.ustaw_wys)
 
         self.a_ustaw_mape = QAction(
             QIcon(os.path.join(self.plugin_dir, 'ico', 'ustawMape.png')),
             'Ustaw Mapę',
             self.iface.mainWindow())
-        self.a_ustaw_mape.triggered.connect(self.ustaw_mape)
+        self._polacz(self.a_ustaw_mape, self.ustaw_mape)
 
         self.a_ustaw_leg = QAction(
             QIcon(os.path.join(self.plugin_dir, 'ico', 'ustawLeg.png')),
             'Ustaw Legendę',
             self.iface.mainWindow())
-        self.a_ustaw_leg.triggered.connect(self.ustaw_legende)
+        self._polacz(self.a_ustaw_leg, self.ustaw_legende)
 
         self.a_spisy_atl = QAction(
             QIcon(None), 'Generuj spisy atlasów', self.iface.mainWindow())
-        self.a_spisy_atl.triggered.connect(self.generuj_spisy_atlasow)
+        self._polacz(self.a_spisy_atl, self.generuj_spisy_atlasow)
 
         self.a_przygotuj_upul = QAction(
             QIcon(None), 'Pomocnicze dla UPUL', self.iface.mainWindow())
-        self.a_przygotuj_upul.triggered.connect(self.generuj_pomocnicze_upul)
+        self._polacz(self.a_przygotuj_upul, self.generuj_pomocnicze_upul)
 
         self.a_przygotuj_ppoz = QAction(
             QIcon(None), 'Pomocnicze dla PPOŻ', self.iface.mainWindow())
-        self.a_przygotuj_ppoz.triggered.connect(self.generuj_pomocnicze_ppoz)
+        self._polacz(self.a_przygotuj_ppoz, self.generuj_pomocnicze_ppoz)
 
         self.a_przygotuj_fochr = QAction(
             QIcon(None), 'Pomocnicze dla FOCHR', self.iface.mainWindow())
-        self.a_przygotuj_fochr.triggered.connect(self.generuj_pomocnicze_fochr)
+        self._polacz(self.a_przygotuj_fochr, self.generuj_pomocnicze_fochr)
 
         self.a_podziel_obrebami = QAction(
             QIcon(None), 'Podziel obrębami', self.iface.mainWindow())
-        self.a_podziel_obrebami.triggered.connect(self.dziel_obrebami)
+        self._polacz(self.a_podziel_obrebami, self.dziel_obrebami)
 
         self.a_polacz_warstwy = QAction(
             QIcon(None), 'Połącz warstwy', self.iface.mainWindow())
-        self.a_polacz_warstwy.triggered.connect(self.lacz_warstwy)
+        self._polacz(self.a_polacz_warstwy, self.lacz_warstwy)
 
         self.a_planarize = QAction(
             QIcon(os.path.join(self.plugin_dir, 'ico', 'planarize.png')),
             'Planarize', self.iface.mainWindow())
-        self.a_planarize.triggered.connect(self.planaryzuj)
+        self._polacz(self.a_planarize, self.planaryzuj)
 
         self.a_lin_oddz = QAction(
             QIcon(os.path.join(self.plugin_dir, 'ico', 'gen_lin_oddz.png')),
             'Linie oddziałowe', self.iface.mainWindow())
-        self.a_lin_oddz.triggered.connect(self.generuj_lin_oddz)
+        self._polacz(self.a_lin_oddz, self.generuj_lin_oddz)
 
         self.a_gen_klu_lft = QAction(
             QIcon(os.path.join(self.plugin_dir, 'ico', 'gen_klu_lft.png')),
             'Generuj KLU_LFT', self.iface.mainWindow())
-        self.a_gen_klu_lft.triggered.connect(self.generuj_klu_lft)
+        self._polacz(self.a_gen_klu_lft, self.generuj_klu_lft)
 
         self.a_dopisz_kody = QAction(
             QIcon(os.path.join(self.plugin_dir, 'ico', 'dopisz_kody.png')),
             'Dopisz kody', self.iface.mainWindow())
-        self.a_dopisz_kody.triggered.connect(self.dopisz_meta)
+        self._polacz(self.a_dopisz_kody, self.dopisz_meta)
 
         self.a_gen_kas = QAction(
             QIcon(os.path.join(self.plugin_dir, 'ico', 'gen_kas.png')),
             'Generuj kasowniki', self.iface.mainWindow())
-        self.a_gen_kas.triggered.connect(self.generuj_kasowniki)
+        self._polacz(self.a_gen_kas, self.generuj_kasowniki)
 
         self.a_gen_etyk = QAction(
             QIcon(os.path.join(self.plugin_dir, 'ico', 'gen_etyk.png')),
             'Generuj  etykiety', self.iface.mainWindow())
-        self.a_gen_etyk.triggered.connect(self.generuj_etykiety)
+        self._polacz(self.a_gen_etyk, self.generuj_etykiety)
 
         self.a_ustaw_mapy = QAction(
             QIcon(None),
             'Ustaw Mapy (Katalog)', self.iface.mainWindow())
-        self.a_ustaw_mapy.triggered.connect(self.ustaw_mapy_w_katalogu)
+        self._polacz(self.a_ustaw_mapy, self.ustaw_mapy_w_katalogu)
 
         self.a_ustaw_leg_k = QAction(
             QIcon(None),
             'Ustaw Legendy (Katalog)', self.iface.mainWindow())
-        self.a_ustaw_leg_k.triggered.connect(self.ustaw_leg_w_katalogu)
+        self._polacz(self.a_ustaw_leg_k, self.ustaw_leg_w_katalogu)
 
         self.a_uakt_meta = QAction(
             QIcon(None),
             'Uaktualnij Metadane (Katalog)',
             self.iface.mainWindow())
-        self.a_uakt_meta.triggered.connect(self.uaktualnij_mapy)
+        self._polacz(self.a_uakt_meta, self.uaktualnij_mapy)
 
         self.a_eksportuj_mapy = QAction(
             QIcon(None),
             'Eksportuj Mapy (Katalog)', self.iface.mainWindow())
-        self.a_eksportuj_mapy.triggered.connect(self.eksport_map_z_katalogu)
+        self._polacz(self.a_eksportuj_mapy, self.eksport_map_z_katalogu)
 
         self.a_drukuj_mapy = QAction(
             QIcon(None),
             'Drukuj Mapy (Katalog)', self.iface.mainWindow())
-        self.a_drukuj_mapy.triggered.connect(self.drukuj_mapy_z_katalogu)
+        self._polacz(self.a_drukuj_mapy, self.drukuj_mapy_z_katalogu)
 
         self.a_gen_sulmn = QAction(
             QIcon(os.path.join(self.plugin_dir, 'ico', 'sulmn.png')),
             'Generuj SULMN',
             self.iface.mainWindow())
-        self.a_gen_sulmn.triggered.connect(self.generuj_sulmn)
+        self._polacz(self.a_gen_sulmn, self.generuj_sulmn)
 
         self.a_spr_sulmn = QAction(
             QIcon(os.path.join(self.plugin_dir, 'ico', 'sulmn.png')),
             'Przygotuj sprawdzenie SULMNa',
             self.iface.mainWindow())
-        self.a_spr_sulmn.triggered.connect(self.sprawdz_sulmn)
+        self._polacz(self.a_spr_sulmn, self.sprawdz_sulmn)
 
         self.a_gen_krzew = QAction(
             QIcon(os.path.join(self.plugin_dir, 'ico', 'krzew.png')),
             'Generuj powierzchnie krzewów',
             self.iface.mainWindow())
-        self.a_gen_krzew.triggered.connect(self.generuj_krzewy)
+        self._polacz(self.a_gen_krzew, self.generuj_krzewy)
 
         self.a_co_nowego = QAction(
             'Co nowego?',
@@ -431,6 +432,12 @@ class Lch:
             self.iface.removeToolBarIcon(a)
         del self.toolbar
 
+    def _polacz(self, akcja, funkcja):
+        """Podpina akcję przez uruchom(): komunikaty start/koniec/błąd
+        na pasku nad mapą i w logu LCH."""
+        akcja.triggered.connect(
+            lambda _=False: uruchom(akcja.text().strip(), funkcja))
+
     def generuj_mapram(self):
         m = genMapRam.GenerujMapRam(self.iface)
         m.wykonaj()
@@ -438,73 +445,79 @@ class Lch:
     def ustaw_mape(self):
         m = ustaw_mape.UstawMape(self.iface)
         if not m.sprawdz_warstwy():
-            return
+            return False
         if not m.znajdz_bazy():
-            return
+            return False
         m.pobierz_meta()
         m.zmien_meta_data()
         if not m.przesun_elem():
-            return
-        ustaw_mape.zapisz_z_przyrostkiem_ark(self.iface, m)
+            return False
+        return ustaw_mape.zapisz_z_przyrostkiem_ark(self.iface, m)
 
     def ustaw_legende(self):
-        ustaw_mape.ustaw_leg(self.iface)
+        return ustaw_mape.ustaw_leg(self.iface)
 
     def ustaw_szer(self):
-        ustawMapRam.ustawSzer(self.iface, )
+        return ustawMapRam.ustawSzer(self.iface, )
 
     def ustaw_szer900(self):
-        ustawMapRam.ustawSzer(self.iface, '900')
+        return ustawMapRam.ustawSzer(self.iface, '900')
 
     def ustaw_szerA3(self):
-        ustawMapRam.ustawSzer(self.iface, 'A3')
+        return ustawMapRam.ustawSzer(self.iface, 'A3')
 
     def ustaw_wys(self):
-        ustawMapRam.ustawWys(self.iface, )
+        return ustawMapRam.ustawWys(self.iface, )
 
     def ustaw_wys900(self):
-        ustawMapRam.ustawWys(self.iface, '900')
+        return ustawMapRam.ustawWys(self.iface, '900')
 
     def ustaw_wysA3(self):
-        ustawMapRam.ustawWys(self.iface, 'A3')
+        return ustawMapRam.ustawWys(self.iface, 'A3')
 
     def dodaj_wyniesienie(self):
-        ustawMapRam.dodajWyniesienie(self.iface)
+        return ustawMapRam.dodajWyniesienie(self.iface)
 
     def dopisz_xy(self):
-        ustawMapRam.dopiszXY(self.iface)
+        return ustawMapRam.dopiszXY(self.iface)
 
     def generuj_pomocnicze_upul(self):
         p = pomocnicze.WarstwyPomocnicze(self.iface)
         if p.znajdz_oddz():
             p.przygotuj_upul()
+        else:
+            return False
 
     def generuj_pomocnicze_ppoz(self):
         p = pomocnicze.WarstwyPomocnicze(self.iface)
         if p.znajdz_oddz():
             p.przygotuj_ppoz()
             p.wytnij_maske()
+        else:
+            return False
 
     def generuj_pomocnicze_fochr(self):
         p = pomocnicze.WarstwyPomocnicze(self.iface)
         if p.znajdz_oddz():
             p.przygotuj_fochr()
             p.wytnij_maske()
+        else:
+            return False
 
     def dziel_obrebami(self):
-        dane_przetwarzanie.podziel_obrebami(self.iface)
+        return dane_przetwarzanie.podziel_obrebami(self.iface)
 
     def lacz_warstwy(self):
-        dane_przetwarzanie.polacz_warstwy(self.iface)
+        return dane_przetwarzanie.polacz_warstwy(self.iface)
 
     def dopisz_lin_oddz(self):
-        dane_przetwarzanie.UzupelnijLinPnsw(self.iface)
+        return dane_przetwarzanie.UzupelnijLinPnsw(self.iface)
 
     def generuj_lin_oddz(self):
-        dane_przetwarzanie.linie_oddz(self.iface)
+        return dane_przetwarzanie.linie_oddz(self.iface)
 
     def generuj_klu_lft(self):
-        shp_przygotuj_klu_lft.przygotuj_klu_lft(self.iface)
+        return shp_przygotuj_klu_lft.przygotuj_klu_lft(self.iface)
 
     def planaryzuj(self):
         planarize.Planarize(self.iface)
@@ -514,6 +527,8 @@ class Lch:
         if d.pobierz_dane() and d.poprawne_wydz() and d.pobierzBaze() and \
                 d.dopisz_kody():
             dane_przetwarzanie.UzupelnijLinPnsw(self.iface)
+        else:
+            return False
 
     def generuj_kasowniki(self):
         kasowniki.GenerujKasowniki(self.iface)
@@ -526,18 +541,20 @@ class Lch:
             e.generuj_etykiety_wydz()
             e.generuj_etykiety_dzewid()
             e.dodaj_warstwy()
+        else:
+            return False
 
     def ustaw_mapy_w_katalogu(self):
-        ustaw_mapy_katalog.ustaw_mapy(self.iface)
+        return ustaw_mapy_katalog.ustaw_mapy(self.iface)
 
     def ustaw_leg_w_katalogu(self):
-        ustaw_mapy_katalog.ustaw_leg(self.iface)
+        return ustaw_mapy_katalog.ustaw_leg(self.iface)
 
     def eksport_map_z_katalogu(self):
-        eksportuj_mapy_katalog.eksportuj_mapy(self.iface)
+        return eksportuj_mapy_katalog.eksportuj_mapy(self.iface)
 
     def drukuj_mapy_z_katalogu(self):
-        drukuj_mapy_katalog.drukuj_mapy(self.iface)
+        return drukuj_mapy_katalog.drukuj_mapy(self.iface)
 
     def generuj_spisy_atlasow(self):
         spisy_atlas.GenerujSpisAtlasow(self.iface)
@@ -545,33 +562,37 @@ class Lch:
     def generuj_sulmn(self):
         g = shp_generuj_sulmn.GenerujSulmn(self.iface)
         if g.wydz is False:
-            return
+            return False
         if g.sprawdzDane():
             g.pobierz()
             g.przygotujRobocze()
             g.generujWarstwy()
+        else:
+            return False
 
     def uaktualnij_mapy(self):
-        uzupelnij_meta.uaktualnij_mapy(self.iface)
+        return uzupelnij_meta.uaktualnij_mapy(self.iface)
 
     def generuj_strukture(self):
         """Generuj strukture do wskazanej bazy danych"""
-        struktura.stworz_drzewo(self.iface)
+        return struktura.stworz_drzewo(self.iface)
 
     def generuj_krzewy(self):
         """Generowanie powierzchni krzewów na podstawie odpowiedniej warstwy pkt"""
-        gen = generuj_krzewy.wygeneruj_powierzchnie(self.iface)
+        return generuj_krzewy.wygeneruj_powierzchnie(self.iface)
 
     def sprawdz_sulmn(self):
         g = shp_sulmn_spr.GenerujSulmnSpr(self.iface)
         if g.wydz is False:
-            return
+            return False
         if g.sprawdzDane():
             g.pobierz()
             g.przygotujRobocze()
             g.generujWarstwy()
 
             g.przygotuj_projekt()
+        else:
+            return False
 
     def pokaz_co_nowego(self):
         from PyQt5.QtWidgets import QDialog, QVBoxLayout, QTextBrowser, QDialogButtonBox

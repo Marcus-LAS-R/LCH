@@ -12,6 +12,9 @@ from .pomocnicze import SciezkaKonfiguracyjna
 from .shp_przygotuj_klu_lft import uzupelnij_municip_community, przetworz_klu
 
 
+from .komunikaty import komunikat, anulowano
+
+
 def zamien(ciag):
     sl = {
         u'Ł': 'L',
@@ -118,8 +121,10 @@ def stworz_drzewo(iface):  # noqa: C901
         '/home/pawel/upul/temp/testy/',
         "Access MDB (*.mdb);;SQLite (*.sqlite)"
     )
+    if not baza_plik:
+        return anulowano()
     if not os.path.isfile(baza_plik):
-        iface.messageBar().pushMessage(
+        komunikat(
             'BŁĄD', 'Niepoprawna ścieżka do bazy taksatora',
             Qgis.Critical)
         return
@@ -129,7 +134,7 @@ def stworz_drzewo(iface):  # noqa: C901
     sp = []
     baza = Baza(baza_plik)
     if not baza.polacz():
-        iface.messageBar().pushMessage(
+        komunikat(
             'BŁĄD', 'Nie udało się połączyć z bazą',
             Qgis.Critical)
         return
@@ -157,7 +162,7 @@ def stworz_drzewo(iface):  # noqa: C901
 
     dialog = OpcjeStrukturyDialog(iface.mainWindow())
     if not dialog.exec_():
-        return
+        return anulowano()
     opcje = dialog.opcje()
 
     # katalog roboczy map - tworzony obok bazy, zamiast wymagac od
@@ -170,7 +175,7 @@ def stworz_drzewo(iface):  # noqa: C901
     if os.path.isdir(zrodlo_shp) and not os.path.isdir(shp_root):
         copytree(zrodlo_shp, shp_root)
     elif not os.path.isdir(zrodlo_shp):
-        iface.messageBar().pushMessage(
+        komunikat(
             'UWAGA',
             'Nie znaleziono folderu SHP obok bazy - pomijam kopiowanie',
             Qgis.Warning)
@@ -209,7 +214,7 @@ def stworz_drzewo(iface):  # noqa: C901
                     uzupelnij_municip_community(iface, klu_lyr):
                 klu_aft, klu_lft = przetworz_klu(klu_lyr, shp_root)
         else:
-            iface.messageBar().pushMessage(
+            komunikat(
                 'UWAGA',
                 'Nie znaleziono KLU.shp - pomijam KLU_AFT/KLU_LFT',
                 Qgis.Warning)
@@ -271,7 +276,7 @@ def stworz_drzewo(iface):  # noqa: C901
                 if os.path.isfile(zrodlo):
                     copyfile(zrodlo, os.path.join(ogolne, 'wykonawca.jpg'))
 
-    iface.messageBar().pushMessage(
+    komunikat(
         'OK',
         f'Wygenerowano strukturę dla {len(struktura)} obrębów w _MAPY',
         Qgis.Success)

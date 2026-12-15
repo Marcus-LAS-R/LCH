@@ -7,11 +7,17 @@ from qgis.core import QgsProject, Qgis, QgsLayoutExporter
 from .ustaw_mape import UstawMape, dopisz_ark_do_nazwy
 from .ustaw_mape import ustaw_leg as ustaw_leg_poj
 from .eksportuj_mapy_katalog import rodzaje_layoutow, folder_atlasow
+from .baza_wrapper import zapytaj_stan_na
+
+
+from .komunikaty import komunikat, anulowano
 
 
 def ustaw_mapy(iface):
     projects_folder = QFileDialog.getExistingDirectory(
         iface.mainWindow(), "Wybierz katalog: ")
+    if not projects_folder:
+        return anulowano()
 
     # stworz folder plotowania oIle nie istnieje
     plot_folder = os.path.abspath(
@@ -30,12 +36,9 @@ def ustaw_mapy(iface):
     bledne = 0
     # wylacz rysowania mapy w trakcie ustawiania layoutow
     proj = QgsProject.instance()
-    stan_na, ok = QInputDialog.getText(
-        None, 'Podaj stan na:', 'Stan na:',
-        text='01.01.'+str(datetime.now().year)
-    )
+    stan_na, ok = zapytaj_stan_na(None, kat=projects_folder)
     if not ok:
-        return
+        return anulowano()
 
     iface.mapCanvas().setRenderFlag(False)
     for projectPath in sorted(projectPaths):
@@ -73,11 +76,11 @@ def ustaw_mapy(iface):
 
     iface.mapCanvas().setRenderFlag(True)
     if wykonane > 0 and bledne == 0:
-        iface.messageBar().pushMessage(
+        komunikat(
             'OK', 'Ustawiono map: '+str(wykonane),
             Qgis.Success)
     else:
-        iface.messageBar().pushMessage(
+        komunikat(
             'PROBLEMY', 'Ustawiono map: '+str(wykonane) +
             ' błędów/problemów: ' + str(bledne),
             Qgis.Warning)
@@ -87,7 +90,7 @@ def ustaw_leg(iface):
     projects_folder = QFileDialog.getExistingDirectory(
         iface.mainWindow(), "Wybierz katalog: ")
     if not projects_folder:
-        return
+        return anulowano()
 
     # PDF legend tam, gdzie "Eksportuj mapy (katalog)" kladzie atlasy:
     # PLOTOWANIE/<gmina>/Atlasy, gdy gmina ma tez mapy, inaczej wprost
@@ -135,10 +138,10 @@ def ustaw_leg(iface):
 
     iface.mapCanvas().setRenderFlag(True)
     if wykonane > 0:
-        iface.messageBar().pushMessage(
+        komunikat(
             'OK', f'Ustawiono legend: {wykonane}, babole: {bledne}',
             Qgis.Success)
     else:
-        iface.messageBar().pushMessage(
+        komunikat(
             'PROBLEMY', 'Ustawiono map: '+str(wykonane),
             Qgis.Warning)

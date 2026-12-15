@@ -10,6 +10,9 @@ from PyQt5.QtWidgets import QFileDialog
 from PyQt5.QtCore import QMetaType
 
 
+from .komunikaty import komunikat
+
+
 class SciezkaKonfiguracyjna:
     """Odczytuje/zapisuje pojedynczą ścieżkę pod danym kluczem we wspólnym
     pliku sciezki_konfiguracyjne.txt (jedna linia na klucz: KLUCZ=ścieżka).
@@ -85,7 +88,7 @@ class WarstwyPomocnicze():
                 wymagane_podfoldery=[
                     'Szablony_map', 'logotypy_do_wgrywania', 'pomocnicze'])
             if sc.sciezka is False:
-                self.iface.messageBar().pushMessage(
+                komunikat(
                     'BŁĄD',
                     'Niepoprawna ścieżka do folderu z danymi pomocniczymi',
                     Qgis.Critical)
@@ -97,12 +100,12 @@ class WarstwyPomocnicze():
     def znajdz_oddz(self):
         self.oddz = QgsProject.instance().mapLayersByName('ODDZ')
         if len(self.oddz) != 1:
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'BŁĄD', 'Nie znalazłem warstwy ODDZ w TOC!', Qgis.Critical)
             return False
         self.oddz = self.oddz[0]
         if not self.oddz.isValid():
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'BŁĄD', 'Niepoprawna wartwa ODDZ!', Qgis.Critical)
             return False
         self.oddz_kat = os.path.dirname(
@@ -128,11 +131,11 @@ class WarstwyPomocnicze():
         if warstwa.crs() != crs:
             opcje.ct = QgsCoordinateTransform(
                 warstwa.crs(), crs, QgsProject.instance())
-        blad, komunikat, _, _ = QgsVectorFileWriter.writeAsVectorFormatV3(
+        blad, opis_bledu, _, _ = QgsVectorFileWriter.writeAsVectorFormatV3(
             warstwa, sciezka, transform_context, opcje)
         if blad != QgsVectorFileWriter.NoError:
-            self.iface.messageBar().pushMessage(
-                'BŁĄD', f'Nie udało się zapisać {sciezka}: {komunikat}',
+            komunikat(
+                'BŁĄD', f'Nie udało się zapisać {sciezka}: {opis_bledu}',
                 Qgis.Critical)
             return False
         return True
@@ -187,7 +190,7 @@ class WarstwyPomocnicze():
             self._zapisz_shp(
                 obr_lyr, os.path.join(self.kat, "OBREBY_AFT.shp"), crs)
         else:
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'BŁĄD', 'Nie znalazłem pliku OBR w folderze SHP!',
                 Qgis.Critical)
 
@@ -255,7 +258,7 @@ class WarstwyPomocnicze():
     # @sprawdz_maske
     def przetnij_warstwe(self, war):
         if war not in self._WARSTWY:
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'BŁĄD', 'Nierozpoznana warstwa', Qgis.Critical)
             return
 
@@ -288,7 +291,7 @@ class WarstwyPomocnicze():
                     crs)
 
         else:
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'BŁĄD', 'Nieodnalzłem warstwy '+war+' w kat. roboczym',
                 Qgis.Critical)
             return

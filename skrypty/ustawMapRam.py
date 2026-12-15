@@ -3,6 +3,9 @@ from qgis.core import Qgis, QgsProject, QgsPointXY, QgsMessageLog, \
 from PyQt5.QtWidgets import QInputDialog
 
 
+from .komunikaty import komunikat
+
+
 def dodajWyniesienie(iface):
     # self.wydz = self.iface.activeLayer()
     wydz, mr = False, False
@@ -14,7 +17,7 @@ def dodajWyniesienie(iface):
             mr = lyr
 
     if wydz is False or mr is False:
-        iface.messageBar().pushMessage(
+        komunikat(
             'Uwaga',
             u'W TOC nie ma warstw WYDZ_POL lub MapRam',
             level=Qgis.Warning)
@@ -23,7 +26,7 @@ def dodajWyniesienie(iface):
         return False
 
     if len(wydz.selectedFeatures()) == 0:
-        iface.messageBar().pushMessage(
+        komunikat(
             'Uwaga',
             u'Brak zaznaczonych wydzieleń dla Wyniesienia',
             level=Qgis.Warning)
@@ -59,7 +62,7 @@ def dodajWyniesienie(iface):
     ymin = min(ymin) - (skala/100)
     ymax = max(ymax) + (skala/100)
     if len(gmi) > 1 or len(obr) > 1:
-        iface.messageBar().pushMessage(
+        komunikat(
             'Uwaga',
             u'Stwierdzono wiele kodów gmin lub obrębów',
             level=Qgis.Warning)
@@ -91,7 +94,7 @@ def dopiszXY(iface):
             mr = lyr
 
     if not mr:
-        iface.messageBar().pushMessage(
+        komunikat(
             'Uwaga',
             u'W TOC nie ma warstwy MapRam',
             level=Qgis.Warning)
@@ -100,7 +103,7 @@ def dopiszXY(iface):
         return False
 
     if len(mr.selectedFeatures()) == 0:
-        iface.messageBar().pushMessage(
+        komunikat(
             'Uwaga',
             u'Brak zaznaczonych wyniesień w MapRam',
             level=Qgis.Warning)
@@ -120,7 +123,7 @@ def dopiszXY(iface):
              }
         )
 
-    iface.messageBar().pushMessage(
+    komunikat(
         'Uwaga',
         u'Dopisano koordynaty w wyniesieniach w liczbie: '+str(i),
         level=Qgis.Success)
@@ -135,7 +138,7 @@ def ustawSzer(iface, szer=''):
             mr = lyr
 
     if not mr:
-        iface.messageBar().pushMessage(
+        komunikat(
             'Uwaga',
             u'W TOC nie ma warstwy MapRam',
             level=Qgis.Warning)
@@ -144,7 +147,7 @@ def ustawSzer(iface, szer=''):
         return False
 
     if len(mr.selectedFeatures()) == 0:
-        iface.messageBar().pushMessage(
+        komunikat(
             'Uwaga',
             'Brak zaznaczonych wyniesień w MapRam',
             level=Qgis.Warning)
@@ -164,7 +167,7 @@ def ustawSzer(iface, szer=''):
 
     ok = True
     if szer not in szerSl and szer != '':
-        iface.messageBar().pushMessage(
+        komunikat(
             'Uwaga',
             'Źle podany kod szerokości',
             Qgis.Warning)
@@ -180,7 +183,7 @@ def ustawSzer(iface, szer=''):
     elif szer in szerSl:
         odl = szerSl[szer]
     else:
-        iface.messageBar().pushMessage(
+        komunikat(
             'Uwaga',
             'Nierozpoznana szerokość - koniec!',
             Qgis.Warning)
@@ -189,7 +192,7 @@ def ustawSzer(iface, szer=''):
     if ok:
         pass
     else:
-        iface.messageBar().pushMessage(
+        komunikat(
             'Uwaga',
             'Użytkownik zrezygnował z poszerzania',
             Qgis.Warning)
@@ -224,7 +227,7 @@ def ustawSzer(iface, szer=''):
         )
 
     mr.commitChanges()
-    iface.messageBar().pushMessage('Uwaga',
+    komunikat('Uwaga',
                                    u'Ustawiono szerokość na '
                                    + str(szer_m) +
                                    ' cm w wyniesieniach w liczbie: '
@@ -240,7 +243,7 @@ def ustawWys(iface, wys=''):
             mr = lyr
 
     if not mr:
-        iface.messageBar().pushMessage(
+        komunikat(
             'Uwaga',
             u'W TOC nie ma warstwy MapRam',
             level=Qgis.Warning)
@@ -249,7 +252,7 @@ def ustawWys(iface, wys=''):
         return False
 
     if len(mr.selectedFeatures()) == 0:
-        iface.messageBar().pushMessage(
+        komunikat(
             'Uwaga',
             u'Brak zaznaczonych wyniesień w MapRam',
             level=Qgis.Warning)
@@ -270,7 +273,7 @@ def ustawWys(iface, wys=''):
 
     ok = True
     if wys not in wysSl and wys != '':
-        iface.messageBar().pushMessage(
+        komunikat(
             'Uwaga',
             'Źle podany kod wysokości',
             Qgis.Warning)
@@ -286,7 +289,7 @@ def ustawWys(iface, wys=''):
     elif wys in wysSl:
         odl = wysSl[wys]
     else:
-        iface.messageBar().pushMessage(
+        komunikat(
             'Uwaga',
             'Nierozpoznana wysokość - koniec!',
             Qgis.Warning)
@@ -295,7 +298,7 @@ def ustawWys(iface, wys=''):
     if ok:
         pass
     else:
-        iface.messageBar().pushMessage(
+        komunikat(
             'Uwaga',
             'Użytkownik zrezygnował z poszerzania',
             Qgis.Warning)
@@ -328,7 +331,7 @@ def ustawWys(iface, wys=''):
         )
 
     mr.commitChanges()
-    iface.messageBar().pushMessage(
+    komunikat(
         'Uwaga',
         u'Ustawiono wysokość na ' +
         str(wys) +

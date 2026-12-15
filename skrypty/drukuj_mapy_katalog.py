@@ -26,6 +26,9 @@ _SUFIKSY_ATLASU = ('_ATLAS', '_LEG')
 _FOLDER_ATLASOW = 'Atlasy'
 
 
+from .komunikaty import komunikat, anulowano
+
+
 def _wczytaj_sumatra():
     if os.path.isfile(_PLIK_SUMATRA):
         p = open(_PLIK_SUMATRA).read().strip()
@@ -338,7 +341,7 @@ def _drukuj_plik(pdf_path, drukarka, sumatra, kopie, PdfReader, grupa,
 def drukuj_mapy(iface):
     dlg = _DrukujDialog(iface.mainWindow())
     if dlg.exec_() != QDialog.Accepted:
-        return
+        return anulowano()
 
     folder = dlg.folder
     drukarki = dlg.drukarki
@@ -349,23 +352,23 @@ def drukuj_mapy(iface):
     dlg.zapisz_drukarki()
 
     if not folder or not os.path.isdir(folder):
-        iface.messageBar().pushMessage('BŁĄD', 'Nieprawidłowy folder', Qgis.Critical)
+        komunikat('BŁĄD', 'Nieprawidłowy folder', Qgis.Critical)
         return
     if not os.path.isfile(sumatra):
-        iface.messageBar().pushMessage(
+        komunikat(
             'BŁĄD', 'Nie znaleziono SumatraPDF.exe', Qgis.Critical)
         return
 
     try:
         from pypdf import PdfReader
     except ImportError:
-        iface.messageBar().pushMessage(
+        komunikat(
             'BŁĄD', 'Brak biblioteki pypdf', Qgis.Critical)
         return
 
     pliki = dlg.wybrane
     if not pliki:
-        iface.messageBar().pushMessage(
+        komunikat(
             'BŁĄD', 'Nie wybrano żadnego pliku do druku', Qgis.Warning)
         return
 
@@ -425,7 +428,7 @@ def drukuj_mapy(iface):
     if pominiete:
         info += f', pominięto (nie drukuj): {pominiete}'
     if bledne == 0:
-        iface.messageBar().pushMessage('OK', info, Qgis.Success)
+        komunikat('OK', info, Qgis.Success)
     else:
-        iface.messageBar().pushMessage(
+        komunikat(
             'PROBLEMY', f'{info}, błędów: {bledne}', Qgis.Warning)

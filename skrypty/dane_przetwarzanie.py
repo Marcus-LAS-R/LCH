@@ -12,6 +12,9 @@ from collections import defaultdict
 from .planarize import Planarize
 
 
+from .komunikaty import komunikat, anulowano
+
+
 class recursivedefaultdict(defaultdict):
     def __init__(self):
         self.default_factory = type(self)
@@ -30,7 +33,7 @@ def podziel_obrebami(iface):  # noqa
                 braki.append(lyr.name()+'-MUNICIP')
 
     if len(braki) > 0:
-        iface.messageBar().pushMessage(
+        komunikat(
             'BRAK PÓL',
             'Nie odnaleziono pól w warstwach: ' +
             ', '.join(braki),
@@ -40,6 +43,8 @@ def podziel_obrebami(iface):  # noqa
 
     kat = QFileDialog.getExistingDirectory(
         iface.mainWindow(), "Wybierz katalog: ")
+    if not kat:
+        return anulowano()
 
     obr = [n for n in os.listdir(kat) if os.path.isdir(os.path.join(kat, n))
            and n != 'OGOLNE']
@@ -48,7 +53,7 @@ def podziel_obrebami(iface):  # noqa
 
     # jezeli okd gminy nie jest poprawny konczymy
     if not gm.isdigit():
-        iface.messageBar().pushMessage(
+        komunikat(
             'KOD GMINY',
             'Czy katalog gminy ma odpowiedni format zapisu zaczynający '
             'się od kodu?',
@@ -156,7 +161,7 @@ def podziel_obrebami(iface):  # noqa
                     crs,
                     "ESRI Shapefile")
             except:  # noqa
-                iface.messageBar().pushMessage(
+                komunikat(
                     'Uwaga',
                     'Nie udało się zapisać na dysku: '
                     + nazwa + ", obręb: " + str(ob),
@@ -174,7 +179,7 @@ class UzupelnijLinPnsw():
                 self.wydz = lyr
 
         if not self.wydz:
-            self.iface.messageBar().pushMessage('Error',
+            komunikat('Error',
                                                 "Brak warstwy WYDZ_POl w TOC!",
                                                 level=Qgis.Critical)
             return
@@ -210,7 +215,7 @@ class UzupelnijLinPnsw():
         if operacji[1] == 1:
             dopisano += 'lini'
         if sum(operacji) > 0:
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'Uwaga', dopisano, level=Qgis.Success)
 
     def dopiszPnsw(self):
@@ -262,7 +267,7 @@ class UzupelnijLinPnsw():
         """
 
         if not os.path.isfile(os.path.join(self.kat, 'ODDZ.shp')):
-            self.iface.messageBar().pushMessage(
+            komunikat(
                 'Błąd',
                 'Nie znaleziono warstwy ODDZ w katalogu z WYDZ_POL!',
                 Qgis.Critical)
@@ -394,12 +399,12 @@ def _polacz_gmina(iface, kat, z_ogolne=False):
                     _kopiuj_shp(os.path.join(ogolne_dir, f), os.path.join(out, f))
 
     if braki:
-        iface.messageBar().pushMessage(
+        komunikat(
             'Uwaga',
             'Nie znaleziono plików: ' + ', '.join(braki),
             Qgis.Warning)
 
-    iface.messageBar().pushMessage('OK', 'Połączono warstwy (tryb gminy)', Qgis.Success)
+    komunikat('OK', 'Połączono warstwy (tryb gminy)', Qgis.Success)
 
 
 def _polacz_region(iface, kat):
@@ -418,17 +423,17 @@ def _polacz_region(iface, kat):
                     os.path.join(shp_dir, f))
 
     if not pliki_wg_nazwy:
-        iface.messageBar().pushMessage(
+        komunikat(
             'Błąd', 'Nie znaleziono plików SHP w podfolderach SHP/', Qgis.Critical)
         return
 
     dlg = _WybierzWarstwDialog(iface.mainWindow(), pliki_wg_nazwy.keys())
     if dlg.exec_() != QDialog.Accepted:
-        return
+        return anulowano()
 
     nazwy = dlg.wybrane()
     if not nazwy:
-        return
+        return anulowano('nie wybrano warstw')
 
     out = os.path.join(kat, "SHP_razem")
     os.makedirs(out, exist_ok=True)
@@ -436,14 +441,14 @@ def _polacz_region(iface, kat):
     for nazwa in nazwy:
         _scal_liste(pliki_wg_nazwy[nazwa], nazwa, out, iface)
 
-    iface.messageBar().pushMessage('OK', 'Połączono warstwy (tryb regionu)', Qgis.Success)
+    komunikat('OK', 'Połączono warstwy (tryb regionu)', Qgis.Success)
 
 
 def polacz_warstwy(iface):
     kat = QFileDialog.getExistingDirectory(
         iface.mainWindow(), "Wybierz katalog: ")
     if not kat:
-        return
+        return anulowano()
 
     # Autowykrywanie: tryb 1 gdy istnieje folder OGOLNE
     # oraz WYDZ_POL.shp i WYDZ_OPS.shp w folderze SHP któregoś obrębu
@@ -471,7 +476,7 @@ def polacz_warstwy(iface):
 def linie_oddz(iface):
     oddz = QgsProject.instance().mapLayersByName("ODDZ")
     if len(oddz) == 0:
-        iface.messageBar().pushMessage(
+        komunikat(
             'Error', "Brak warstwy ODDZ w TOC!", Qgis.Critical)
         return
     oddz = oddz[0]
@@ -489,7 +494,7 @@ def linie_oddz(iface):
             obr = QgsVectorLayer(
                 os.path.join(kat, "OBR.shp"), "OBREBY_AFT", "ogr")
         if not obr.isValid():
-            iface.messageBar().pushMessage(
+            komunikat(
                 "Error",
                 u'Brak warstwy OBREBY_AFT w katalogu roboczym',
                 Qgis.Critical,

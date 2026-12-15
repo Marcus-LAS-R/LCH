@@ -1,24 +1,28 @@
 import os
 import math
 from qgis.core import QgsPointXY, QgsFeature, QgsGeometry, QgsVectorLayer,\
-    QgsVectorFileWriter, QgsProject, QgsWkbTypes
+    QgsVectorFileWriter, QgsProject, QgsWkbTypes, Qgis
+
+from .komunikaty import komunikat
 
 
 def wygeneruj_powierzchnie(iface):
     lyr = iface.activeLayer()
 
     if 'pow_krzew' not in lyr.dataProvider().fieldNameMap().keys():
-        iface.messageBar().pushCritical(
+        komunikat(
             'Błąd',
-            'Brak kolumny "pow_krzew" w atrybutach'
+            'Brak kolumny "pow_krzew" w atrybutach',
+            Qgis.Critical
         )
         return
 
     if lyr.geometryType() not in [QgsWkbTypes.Point,
                                   QgsWkbTypes.PointGeometry,
                                   QgsWkbTypes.MultiPoint]:
-        iface.messageBar().pushCritical(
-            'Błąd', 'Warstwa z drzewami musi być punktowa'
+        komunikat(
+            'Błąd', 'Warstwa z drzewami musi być punktowa',
+            Qgis.Critical
         )
         return
 
